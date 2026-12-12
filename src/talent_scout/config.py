@@ -1,0 +1,25 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4.1-mini"
+    adzuna_app_id: str = ""
+    adzuna_app_key: str = ""
+    adzuna_country: str = "in"
+    job_api_provider: Literal["adzuna", "remotive"] = "adzuna"
+    min_relevant_postings: int = Field(default=20, ge=1, le=500)
+    max_fetch_retries: int = Field(default=2, ge=0, le=5)
+    analysis_batch_size: int = Field(default=100, ge=10, le=200)
+    request_timeout_seconds: float = Field(default=20.0, ge=1, le=120)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
