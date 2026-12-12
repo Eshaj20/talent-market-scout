@@ -1,0 +1,67 @@
+{
+  "role": "Engineer",
+  "location": "Remote",
+  "generated_at": "2026-12-12T12:05:00Z",
+  "summary": "After clarifying the discipline as software engineering, the search returned 13 ads and three relevant full-stack software roles. The sample is thin and contains no comparable salary disclosures, but it consistently points to modern web-stack experience.",
+  "insights": [
+    {
+      "title": "Demand and volume",
+      "finding": "3 relevant postings were found; 0 were posted in the last seven days. Fluence International, Mitre Media, and Lemon.io each had one posting.",
+      "confidence": "Low",
+      "evidence_count": 3,
+      "confidence_reason": "Fewer than 15 relevant postings; treat this as directional."
+    },
+    {
+      "title": "Compensation",
+      "finding": "No comparable salary ranges were disclosed.",
+      "confidence": "Low",
+      "evidence_count": 0,
+      "confidence_reason": "No disclosed salary evidence was available."
+    },
+    {
+      "title": "Skills",
+      "finding": "React appeared in 2 postings; Python, AWS, Ruby, Rails, TypeScript, and Next.js each appeared in at least one.",
+      "confidence": "Low",
+      "evidence_count": 2,
+      "confidence_reason": "The strongest skill signal is supported by only two postings."
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Full-Stack Software Engineer",
+    "salary_band": {
+      "minimum": null,
+      "maximum": null,
+      "currency": null,
+      "period": "year",
+      "basis": "No disclosed salary evidence"
+    },
+    "lead_skills": ["React", "Python", "AWS", "Ruby", "Rails", "TypeScript"]
+  },
+  "hiring_outlook": "Hard to fill",
+  "hiring_outlook_reason": "The relevant remote sample is small and spans several stacks, so finding a close technical match may require broader sourcing.",
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "Which engineering discipline do you mean (for example software, civil, mechanical, or electrical)?",
+        "answer": "Software engineering."
+      }
+    ],
+    "fetched_postings": 13,
+    "postings_analysed": 3,
+    "fetch_attempts": 3,
+    "assumptions": [
+      "Posting counts represent ads returned by Remotive, not the entire labour market.",
+      "Remotive contains remote roles only; findings are not a local-market estimate.",
+      "The clarification answer narrows Engineer to full-stack software engineering roles."
+    ],
+    "warnings": [
+      "The relevant sample remained below the target after allowed broadening; findings are directional."
+    ],
+    "source_urls": [
+      "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165",
+      "https://remotive.com/remote-jobs/software-development/tech-lead-full-stack-rails-engineer-2069746",
+      "https://remotive.com/remote-jobs/software-development/senior-react-full-stack-developer-2091136"
+    ]
+  }
+}
+

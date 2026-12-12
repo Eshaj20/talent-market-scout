@@ -1,0 +1,60 @@
+{
+  "role": "Senior Data Engineer",
+  "location": "Remote",
+  "generated_at": "2026-12-12T12:00:00Z",
+  "summary": "The search returned 13 remote ads, but only one was a relevant Senior Data Engineer posting. This is a thin, directional sample with no comparable salary disclosure, so the skills signal is more useful than the compensation signal.",
+  "insights": [
+    {
+      "title": "Demand and volume",
+      "finding": "1 relevant posting was found; 0 were posted in the last seven days. The hiring employer was Lemon.io.",
+      "confidence": "Low",
+      "evidence_count": 1,
+      "confidence_reason": "Fewer than 15 relevant postings; treat this as directional."
+    },
+    {
+      "title": "Compensation",
+      "finding": "No comparable salary ranges were disclosed.",
+      "confidence": "Low",
+      "evidence_count": 0,
+      "confidence_reason": "No disclosed salary evidence was available."
+    },
+    {
+      "title": "Skills",
+      "finding": "SQL, Python, Snowflake, and AWS each appeared in the relevant posting.",
+      "confidence": "Low",
+      "evidence_count": 1,
+      "confidence_reason": "The skills ranking is based on one relevant posting."
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Senior Data Engineer",
+    "salary_band": {
+      "minimum": null,
+      "maximum": null,
+      "currency": null,
+      "period": "year",
+      "basis": "No disclosed salary evidence"
+    },
+    "lead_skills": ["SQL", "Python", "Snowflake", "AWS"]
+  },
+  "hiring_outlook": "Hard to fill",
+  "hiring_outlook_reason": "Only one relevant remote posting was available in this provider snapshot, so the market signal is too thin to support a favourable outlook.",
+  "run_notes": {
+    "questions_and_answers": [],
+    "fetched_postings": 13,
+    "postings_analysed": 1,
+    "fetch_attempts": 3,
+    "assumptions": [
+      "Posting counts represent ads returned by Remotive, not the entire labour market.",
+      "Remotive contains remote roles only; findings are not a local-market estimate.",
+      "No currency conversion was attempted because comparable salary data was unavailable."
+    ],
+    "warnings": [
+      "The relevant sample remained below the target after allowed broadening; findings are directional."
+    ],
+    "source_urls": [
+      "https://remotive.com/remote-jobs/data/senior-data-engineer-2091137"
+    ]
+  }
+}
+
