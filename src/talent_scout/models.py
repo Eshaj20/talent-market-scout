@@ -116,6 +116,7 @@ class RunNotes(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     source_urls: list[HttpUrl] = Field(default_factory=list)
+    evidence_postings: list[dict[str, str]] = Field(default_factory=list)
 
 
 class NarrativeDraft(BaseModel):

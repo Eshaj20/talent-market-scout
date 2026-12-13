@@ -1,5 +1,7 @@
 import json
 import re
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -7,6 +9,7 @@ import requests
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send, interrupt
 
@@ -29,6 +32,8 @@ from talent_scout.render import brief_to_markdown
 from talent_scout.state import ScoutState
 from talent_scout.tools import JobsAPIError, search_jobs, tool_result_to_postings
 
+_CHECKPOINTER: SqliteSaver | None = None
+
 
 def _model() -> ChatGoogleGenerativeAI:
     settings = get_settings()
@@ -37,7 +42,7 @@ def _model() -> ChatGoogleGenerativeAI:
     return ChatGoogleGenerativeAI(
         model=settings.gemini_model,
         google_api_key=settings.gemini_api_key,
-        max_retries=2,
+        max_retries=settings.gemini_max_retries,
     )
 
 
@@ -57,9 +62,10 @@ def assess_request(state: ScoutState) -> dict[str, Any]:
             "clarification_questions": [],
             "clarity_rationale": "Proceeding after two clarification rounds with documented assumptions.",
         }
-    assessor = _model().with_structured_output(ClarityAssessment, method="json_schema")
-    result = assessor.invoke(
-        [
+    try:
+        assessor = _model().with_structured_output(ClarityAssessment, method="json_schema")
+        result = assessor.invoke(
+            [
             SystemMessage(
                 content=(
                     "Decide whether a talent-market request is specific enough to search. Role family and "
@@ -69,8 +75,19 @@ def assess_request(state: ScoutState) -> dict[str, Any]:
                 )
             ),
             HumanMessage(content=_request_context(state)),
-        ]
-    )
+            ]
+        )
+    except Exception as exc:
+        request = state.get("request", {})
+        questions = []
+        if len(str(request.get("role", "")).strip()) < 2:
+            questions.append("What role or job family should I search for?")
+        if len(str(request.get("location", "")).strip()) < 2:
+            questions.append("Which city, region, or country should I search?")
+        return {
+            "clarification_questions": questions[:3],
+            "clarity_rationale": f"Clarity model unavailable; used local validation fallback ({exc}).",
+        }
     return {
         "clarification_questions": [] if result.is_clear else result.questions,
         "clarity_rationale": result.rationale,
@@ -107,9 +124,10 @@ def clarify(state: ScoutState) -> dict[str, Any]:
 
 def plan_search(state: ScoutState) -> dict[str, Any]:
     settings = get_settings()
-    planner = _model().with_structured_output(SearchPlan, method="json_schema")
-    plan = planner.invoke(
-        [
+    try:
+        planner = _model().with_structured_output(SearchPlan, method="json_schema")
+        plan = planner.invoke(
+            [
             SystemMessage(
                 content=(
                     "Create a conservative job-posting search plan. Produce 2-4 common title variants, "
@@ -119,8 +137,16 @@ def plan_search(state: ScoutState) -> dict[str, Any]:
                 )
             ),
             HumanMessage(content=_request_context(state)),
-        ]
-    )
+            ]
+        )
+    except Exception:
+        request = HiringRequest.model_validate(state["request"])
+        plan = SearchPlan(
+            title_variants=[request.role],
+            location=request.location,
+            country_code=settings.adzuna_country,
+            broadening_notes=["Used a conservative local plan because the planning model was unavailable."],
+        )
     if not plan.country_code:
         plan.country_code = settings.adzuna_country
     return {
@@ -134,9 +160,10 @@ def plan_search(state: ScoutState) -> dict[str, Any]:
 def fetch_postings(state: ScoutState) -> dict[str, Any]:
     plan = SearchPlan.model_validate(state["search_plan"])
     attempts = state.get("fetch_attempts", 0) + 1
-    chooser = _model().bind_tools([search_jobs], tool_choice="required")
-    response = chooser.invoke(
-        [
+    try:
+        chooser = _model().bind_tools([search_jobs], tool_choice="required")
+        response = chooser.invoke(
+            [
             SystemMessage(
                 content=(
                     "You gather job-market evidence. Call search_jobs one to four times using the supplied "
@@ -153,14 +180,20 @@ def fetch_postings(state: ScoutState) -> dict[str, Any]:
                     }
                 )
             ),
-        ]
-    )
+            ]
+        )
+    except Exception as exc:
+        return {
+            "postings": deduplicate_postings(state.get("postings", [])),
+            "fetch_attempts": attempts,
+            "fetch_warnings": [*state.get("fetch_warnings", []), f"Fetch planner unavailable: {exc}"],
+        }
     collected = list(state.get("postings", []))
     warnings = list(state.get("fetch_warnings", []))
-    calls = response.tool_calls[:4]
+    calls = response.tool_calls[: get_settings().max_tool_calls_per_attempt]
     if not calls:
         warnings.append("The model produced no jobs tool call for this attempt.")
-    for call in calls:
+    def run_call(call: dict[str, Any]) -> tuple[list[dict[str, Any]], str | None]:
         args = dict(call.get("args", {}))
         args["results_per_page"] = min(int(args.get("results_per_page", 50)), 50)
         args["country"] = str(args.get("country") or plan.country_code).lower()
@@ -168,7 +201,7 @@ def fetch_postings(state: ScoutState) -> dict[str, Any]:
         args["max_days_old"] = min(int(args.get("max_days_old", plan.max_days_old)), 90)
         try:
             result = search_jobs.invoke(args)
-            collected.extend(tool_result_to_postings(result))
+            return tool_result_to_postings(result), None
         except (
             JobsAPIError,
             ValueError,
@@ -176,7 +209,16 @@ def fetch_postings(state: ScoutState) -> dict[str, Any]:
             TimeoutError,
             requests.RequestException,
         ) as exc:
-            warnings.append(f"Fetch attempt {attempts}: {exc}")
+            return [], f"Fetch attempt {attempts}: {exc}"
+    # Adzuna requests are independent within one attempt; fetch them concurrently.
+    if calls:
+        with ThreadPoolExecutor(max_workers=min(len(calls), 4)) as pool:
+            futures = [pool.submit(run_call, call) for call in calls]
+            for future in as_completed(futures):
+                rows, warning = future.result()
+                collected.extend(rows)
+                if warning:
+                    warnings.append(warning)
     return {
         "postings": deduplicate_postings(collected),
         "fetch_attempts": attempts,
@@ -223,11 +265,12 @@ def broaden_search(state: ScoutState) -> dict[str, Any]:
 
 
 def prepare_batches(state: ScoutState) -> dict[str, Any]:
-    return {"batch_analyses": []}
+    return {}
 
 
 def dispatch_batches(state: ScoutState) -> list[Send] | Literal["merge_analysis"]:
-    postings = state.get("postings", [])
+    analyzed_ids = {str(value) for value in state.get("analyzed_posting_ids", [])}
+    postings = [posting for posting in state.get("postings", []) if str(posting.get("id")) not in analyzed_ids]
     if not postings:
         return "merge_analysis"
     size = get_settings().analysis_batch_size
@@ -259,9 +302,10 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
         }
         for posting in state.get("batch", [])
     ]
-    analyzer = _model().with_structured_output(BatchAnalysis, method="json_schema")
-    result = analyzer.invoke(
-        [
+    try:
+        analyzer = _model().with_structured_output(BatchAnalysis, method="json_schema")
+        result = analyzer.invoke(
+            [
             SystemMessage(
                 content=(
                     "Analyse job ads for the requested role. Mark only genuinely relevant posting IDs. "
@@ -279,19 +323,42 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
                     ensure_ascii=False,
                 )
             ),
-        ]
-    )
+            ]
+        )
+    except Exception:
+        return {
+            "batch_analyses": [
+                {
+                    "relevant_posting_ids": [str(item["id"]) for item in compact],
+                    "skills": [],
+                    "caveats": ["Batch model unavailable; postings were retained without skill extraction."],
+                }
+            ],
+            "analyzed_posting_ids": [str(item["id"]) for item in compact],
+        }
     valid_ids = {str(item["id"]) for item in compact}
     result.relevant_posting_ids = [value for value in result.relevant_posting_ids if value in valid_ids]
     for skill in result.skills:
         skill.posting_count = min(skill.posting_count, len(result.relevant_posting_ids))
     result.skills = [skill for skill in result.skills if skill.posting_count > 0]
-    return {"batch_analyses": [result.model_dump()]}
+    return {
+        "batch_analyses": [result.model_dump()],
+        "analyzed_posting_ids": [str(item["id"]) for item in compact],
+    }
 
 
 def merge_analysis(state: ScoutState) -> dict[str, Any]:
     metrics = compute_metrics(state.get("postings", []), state.get("batch_analyses", []))
     return {"metrics": metrics.model_dump()}
+
+
+def route_after_analysis(state: ScoutState) -> Literal["broaden_search", "write_brief"]:
+    """Broaden when the analyzed, relevant sample—not merely raw API rows—is thin."""
+    settings = get_settings()
+    metrics = state.get("metrics", {})
+    relevant = int(metrics.get("relevant_postings", 0))
+    retries_remain = state.get("fetch_attempts", 0) <= settings.max_fetch_retries
+    return "broaden_search" if relevant < settings.min_relevant_postings and retries_remain else "write_brief"
 
 
 def _fallback_narrative(request: HiringRequest, metrics: MarketMetrics) -> NarrativeDraft:
@@ -307,7 +374,8 @@ def _fallback_narrative(request: HiringRequest, metrics: MarketMetrics) -> Narra
     return NarrativeDraft(
         summary=(
             f"The search found {metrics.relevant_postings} relevant {request.role} postings in "
-            f"{request.location}. Evidence quality varies by dimension and is labelled below."
+            f"{request.location}. Evidence quality varies by dimension and is labelled below. "
+            "Use the findings directionally when the relevant sample is small."
         ),
         suggested_title=request.role,
         outlook=outlook,
@@ -343,6 +411,9 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
         )
     except Exception:
         narrative = _fallback_narrative(request, metrics)
+    sentence_count = len(re.findall(r"[^.!?]+[.!?](?:\s|$)", narrative.summary.strip()))
+    if sentence_count not in (2, 3):
+        narrative.summary = _fallback_narrative(request, metrics).summary
 
     assumptions = [
         "Posting counts represent ads returned by the configured API, not the entire labour market.",
@@ -362,12 +433,41 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
     relevant_ids = {
         posting_id for batch in state.get("batch_analyses", []) for posting_id in batch.get("relevant_posting_ids", [])
     }
+    evidence_postings = [
+        {
+            "id": str(posting["id"]),
+            "title": str(posting.get("title", "Untitled role")),
+            "company": str(posting.get("company", "Unknown employer")),
+            "url": str(posting["source_url"]),
+        }
+        for posting in state.get("postings", [])
+        if posting.get("id") in relevant_ids and posting.get("source_url")
+    ][:25]
     source_urls = [
         posting["source_url"]
         for posting in state.get("postings", [])
         if posting.get("id") in relevant_ids and posting.get("source_url")
     ][:25]
     warnings = list(state.get("fetch_warnings", []))
+    currencies = {
+        str(posting.get("salary_currency"))
+        for posting in state.get("postings", [])
+        if posting.get("salary_min") is not None and posting.get("salary_currency")
+    }
+    if len(currencies) > 1:
+        warnings.append(
+            f"Multiple currencies found ({', '.join(sorted(currencies))}); "
+            "only the dominant currency was aggregated."
+        )
+    known_periods = {"hour", "day", "week", "month", "year"}
+    unknown_periods = {
+        str(posting.get("salary_period"))
+        for posting in state.get("postings", [])
+        if (posting.get("salary_min") is not None or posting.get("salary_max") is not None)
+        and str(posting.get("salary_period", "year")).lower() not in known_periods
+    }
+    if unknown_periods:
+        warnings.append(f"Excluded salary postings with unknown periods: {', '.join(sorted(unknown_periods))}.")
     if metrics.relevant_postings < get_settings().min_relevant_postings:
         warnings.append(
             "The relevant sample remained below the target after allowed broadening; findings are directional."
@@ -399,12 +499,14 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
             assumptions=assumptions,
             warnings=warnings,
             source_urls=source_urls,
+            evidence_postings=evidence_postings,
         ),
     )
     return {"brief": brief.model_dump(mode="json"), "brief_markdown": brief_to_markdown(brief)}
 
 
 def build_graph(checkpointer: Any | None = None):
+    global _CHECKPOINTER
     builder = StateGraph(ScoutState)
     builder.add_node("assess_request", assess_request)
     builder.add_node("clarify", clarify)
@@ -428,6 +530,16 @@ def build_graph(checkpointer: Any | None = None):
         ["analyze_batch", "merge_analysis"],
     )
     builder.add_edge("analyze_batch", "merge_analysis")
-    builder.add_edge("merge_analysis", "write_brief")
+    builder.add_conditional_edges("merge_analysis", route_after_analysis)
     builder.add_edge("write_brief", END)
-    return builder.compile(checkpointer=checkpointer or InMemorySaver())
+    if checkpointer is None:
+        if _CHECKPOINTER is None:
+            settings = get_settings()
+            try:
+                connection = sqlite3.connect(settings.checkpoint_db_path, check_same_thread=False)
+                _CHECKPOINTER = SqliteSaver(connection)
+                _CHECKPOINTER.setup()
+            except sqlite3.Error:
+                _CHECKPOINTER = InMemorySaver()
+        checkpointer = _CHECKPOINTER
+    return builder.compile(checkpointer=checkpointer)

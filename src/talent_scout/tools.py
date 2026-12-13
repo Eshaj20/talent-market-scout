@@ -89,6 +89,8 @@ def _search_adzuna(
             "content-type": "application/json",
         },
     )
+    if not isinstance(payload, dict) or not isinstance(payload.get("results", []), list):
+        raise JobsAPIError("Jobs API returned an unexpected results payload.")
     postings = []
     for raw in payload.get("results", []):
         company = (raw.get("company") or {}).get("display_name") or "Unknown employer"
@@ -114,6 +116,8 @@ def _search_adzuna(
 
 def _search_remotive(query: str, results_per_page: int) -> list[JobPosting]:
     payload = _get_json("https://remotive.com/api/remote-jobs", {"search": query, "limit": results_per_page})
+    if not isinstance(payload, dict) or not isinstance(payload.get("jobs", []), list):
+        raise JobsAPIError("Jobs API returned an unexpected jobs payload.")
     postings = []
     for raw in payload.get("jobs", []):
         title = raw.get("title") or "Untitled role"

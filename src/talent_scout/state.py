@@ -15,6 +15,7 @@ class ScoutState(TypedDict, total=False):
     batch: list[dict[str, Any]]
     batch_index: int
     batch_analyses: Annotated[list[dict[str, Any]], operator.add]
+    analyzed_posting_ids: Annotated[list[str], operator.add]
     metrics: dict[str, Any]
     brief: dict[str, Any]
     brief_markdown: str

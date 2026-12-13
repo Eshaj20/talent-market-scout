@@ -24,6 +24,7 @@ def main() -> None:
             "clarification_rounds": 0,
             "clarification_history": [],
             "batch_analyses": [],
+            "analyzed_posting_ids": [],
         },
         config,
     )

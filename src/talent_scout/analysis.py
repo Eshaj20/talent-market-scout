@@ -1,3 +1,4 @@
+import math
 from collections import Counter, defaultdict
 from datetime import UTC, datetime, timedelta
 from statistics import median
@@ -8,7 +9,7 @@ from talent_scout.models import Confidence, Insight, MarketMetrics, SkillCount
 
 def deduplicate_postings(postings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen_ids: set[str] = set()
-    seen_fingerprints: set[tuple[str, str, str]] = set()
+    seen_fingerprints: set[tuple[str, str, str, str]] = set()
     unique: list[dict[str, Any]] = []
     for item in postings:
         posting_id = str(item.get("id", ""))
@@ -16,6 +17,7 @@ def deduplicate_postings(postings: list[dict[str, Any]]) -> list[dict[str, Any]]
             str(item.get("title", "")).strip().casefold(),
             str(item.get("company", "")).strip().casefold(),
             str(item.get("location", "")).strip().casefold(),
+            str(item.get("source_url", "")).strip().casefold(),
         )
         if posting_id in seen_ids or fingerprint in seen_fingerprints:
             continue
@@ -40,11 +42,20 @@ def _annual_salary_midpoint(posting: dict[str, Any]) -> float | None:
     low, high = posting.get("salary_min"), posting.get("salary_max")
     if low is None and high is None:
         return None
-    low = float(low if low is not None else high)
-    high = float(high if high is not None else low)
+    try:
+        low = float(low if low is not None else high)
+        high = float(high if high is not None else low)
+    except (TypeError, ValueError):
+        return None
+    if not all(math.isfinite(value) and value >= 0 for value in (low, high)):
+        return None
+    if low > high:
+        low, high = high, low
     multiplier = {"hour": 2080, "day": 260, "week": 52, "month": 12, "year": 1}.get(
-        str(posting.get("salary_period", "year")).lower(), 1
+        str(posting.get("salary_period", "year")).lower()
     )
+    if multiplier is None:
+        return None
     return ((low + high) / 2) * multiplier
 
 
@@ -82,7 +93,7 @@ def compute_metrics(
     salary_postings = [
         p
         for p in relevant
-        if _annual_salary_midpoint(p) is not None and (not currency or p.get("salary_currency") == currency)
+        if currency and p.get("salary_currency") == currency and _annual_salary_midpoint(p) is not None
     ]
     salaries = [_annual_salary_midpoint(p) for p in salary_postings]
     salary_values = [v for v in salaries if v is not None]

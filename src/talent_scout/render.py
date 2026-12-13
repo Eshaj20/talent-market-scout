@@ -59,4 +59,10 @@ def brief_to_markdown(brief: MarketBrief) -> str:
     if brief.run_notes.source_urls:
         lines.extend(["", "### Evidence sources", ""])
         lines.extend(f"- {url}" for url in brief.run_notes.source_urls)
+    if brief.run_notes.evidence_postings:
+        lines.extend(["", "### Posting evidence", ""])
+        lines.extend(
+            f"- {item['title']} — {item['company']}: {item['url']}"
+            for item in brief.run_notes.evidence_postings
+        )
     return "\n".join(lines) + "\n"
