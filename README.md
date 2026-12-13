@@ -27,11 +27,11 @@ The LLM decides ambiguity, search terms/tool arguments, relevance, skill aliases
 ## Requirements covered
 
 - Typed `ScoutState` with raw request, clarification history, search plan, postings, batch analyses, metrics, and final artifacts.
-- `interrupt()` plus `Command(resume=...)`, compiled with `InMemorySaver` and keyed by `thread_id`.
+- `interrupt()` plus `Command(resume=...)`, compiled with a SQLite checkpointer and keyed by `thread_id` (with an in-memory fallback when the database path is unavailable).
 - Conditional edges for clarify/skip and broaden/continue, with at most two broadening retries.
 - `search_jobs` is a LangChain `@tool`; the bound model chooses its calls and arguments.
 - Adzuna integration with real job ads, timeouts, retry/backoff, rate-limit messages, and normalization.
-- Keyless Remotive fallback for setup demos (remote roles only).
+- Adzuna is the configured jobs provider for local-market evidence.
 - Pydantic structured output for clarity, plan, batch analysis, narrative, and complete market brief.
 - Dynamic `Send` fan-out keeps each analysis batch at 100 ads by default.
 - Both JSON and Markdown output, a minimal Streamlit UI, CLI, tests, samples, write-up, and demo script.
@@ -54,14 +54,14 @@ Fill in `.env`:
 
 ```dotenv
 GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_MODEL=gemini-3.1-flash-lite
 ADZUNA_APP_ID=...
 ADZUNA_APP_KEY=...
 ADZUNA_COUNTRY=in
 JOB_API_PROVIDER=adzuna
 ```
 
-Get Adzuna credentials from [developer.adzuna.com](https://developer.adzuna.com/). To try the flow without Adzuna credentials, set `JOB_API_PROVIDER=remotive`; that provider is keyless but limited to remote jobs and usually has sparse salary data.
+Get Adzuna credentials from [developer.adzuna.com](https://developer.adzuna.com/). The supplied configuration uses Adzuna for all searches.
 
 Run the UI:
 
@@ -138,11 +138,11 @@ DEMO_WALKTHROUGH.md            2–3 minute recording script
 ## Known limitations
 
 - Adzuna coverage is provider coverage, not a census of all openings; the total is a sample count.
-- In-memory checkpoints survive Streamlit reruns but not process restarts. Production should use SQLite/Postgres.
+- SQLite checkpoints persist paused runs across process restarts. Configure `CHECKPOINT_DB_PATH` to a writable durable volume in deployment; the app falls back to in-memory checkpoints if that path is unavailable.
 - Skill extraction quality depends on the description text returned by the provider and the model.
 - Adzuna salaries may be estimated; this implementation cannot always distinguish estimates from employer disclosures.
 - Currency conversion is intentionally not performed without a dated FX source.
-- Remotive is useful for a no-key demo, but it cannot support local-market claims.
+- Adzuna coverage is provider coverage, not a census of all openings; the total is a sample count.
 - The UI displays graph progress only at pause/completion; token and node streaming would improve long runs.
 
 See [WRITEUP.md](WRITEUP.md) for trade-offs and next steps.

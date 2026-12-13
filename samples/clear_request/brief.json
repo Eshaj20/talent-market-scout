@@ -1,60 +1,232 @@
 {
-  "role": "Senior Data Engineer",
-  "location": "Remote",
-  "generated_at": "2026-12-12T12:00:00Z",
-  "summary": "The search returned 13 remote ads, but only one was a relevant Senior Data Engineer posting. This is a thin, directional sample with no comparable salary disclosure, so the skills signal is more useful than the compensation signal.",
+  "role": "Data Analyst",
+  "location": "Bangalore, Karnataka, India",
+  "generated_at": "2026-12-13T17:07:56.205952Z",
+  "summary": "The job market for Data Analysts in Bangalore shows active recruitment with recent postings accounting for a significant portion of the total volume. Technical demand is led by SQL, Power BI, and Data Modeling skills, with a median salary of 1,450,000 INR.",
   "insights": [
     {
       "title": "Demand and volume",
-      "finding": "1 relevant posting was found; 0 were posted in the last seven days. The hiring employer was Lemon.io.",
+      "finding": "24 relevant postings were found; 15 were posted in the last seven days. Leading employers: Target (2), Cisco (2), Euromonitor (2).",
+      "confidence": "Medium",
+      "evidence_count": 24,
+      "confidence_reason": "Useful evidence, but the sample is below 50 postings."
+    },
+    {
+      "title": "Compensation",
+      "finding": "Median advertised annual pay is INR 1,450,000; the middle 50% is INR 1,450,000\u20131,450,000. Pay disclosure is 4%.",
       "confidence": "Low",
       "evidence_count": 1,
       "confidence_reason": "Fewer than 15 relevant postings; treat this as directional."
     },
     {
-      "title": "Compensation",
-      "finding": "No comparable salary ranges were disclosed.",
-      "confidence": "Low",
-      "evidence_count": 0,
-      "confidence_reason": "No disclosed salary evidence was available."
-    },
-    {
       "title": "Skills",
-      "finding": "SQL, Python, Snowflake, and AWS each appeared in the relevant posting.",
+      "finding": "Most-requested skills: Sql (9), Power Bi (6), Data Analytics (5), Data Modeling (4), Etl (4), Python (3).",
       "confidence": "Low",
-      "evidence_count": 1,
-      "confidence_reason": "The skills ranking is based on one relevant posting."
+      "evidence_count": 9,
+      "confidence_reason": "Fewer than 15 relevant postings; treat this as directional."
     }
   ],
   "recommendations": {
-    "suggested_title": "Senior Data Engineer",
+    "suggested_title": "Data Analyst",
     "salary_band": {
-      "minimum": null,
-      "maximum": null,
-      "currency": null,
+      "minimum": 1450000.0,
+      "maximum": 1450000.0,
+      "currency": "INR",
       "period": "year",
-      "basis": "No disclosed salary evidence"
+      "basis": "Middle 50% of 1 disclosed ranges"
     },
-    "lead_skills": ["SQL", "Python", "Snowflake", "AWS"]
+    "lead_skills": [
+      "Sql",
+      "Power Bi",
+      "Data Analytics",
+      "Data Modeling",
+      "Etl",
+      "Python"
+    ]
   },
-  "hiring_outlook": "Hard to fill",
-  "hiring_outlook_reason": "Only one relevant remote posting was available in this provider snapshot, so the market signal is too thin to support a favourable outlook.",
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "While there is consistent hiring activity from major firms, the high number of relevant job postings indicates a large pool of candidates vying for these roles in a major tech hub.",
   "run_notes": {
     "questions_and_answers": [],
-    "fetched_postings": 13,
-    "postings_analysed": 1,
-    "fetch_attempts": 3,
+    "fetched_postings": 74,
+    "postings_analysed": 24,
+    "fetch_attempts": 1,
     "assumptions": [
-      "Posting counts represent ads returned by Remotive, not the entire labour market.",
-      "Remotive contains remote roles only; findings are not a local-market estimate.",
-      "No currency conversion was attempted because comparable salary data was unavailable."
+      "Posting counts represent ads returned by the configured API, not the entire labour market.",
+      "Salary figures use advertised range midpoints and are annualised before aggregation."
     ],
-    "warnings": [
-      "The relevant sample remained below the target after allowed broadening; findings are directional."
-    ],
+    "warnings": [],
     "source_urls": [
-      "https://remotive.com/remote-jobs/data/senior-data-engineer-2091137"
+      "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6002218969?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6002068587?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6001451866?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5994826359?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5990727962?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5989807319?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5989549926?utm_medium=api&utm_source=be10154b",
+      "https://www.adzuna.in/details/5989225523?utm_medium=api&utm_source=be10154b"
+    ],
+    "evidence_postings": [
+      {
+        "id": "6002220974",
+        "title": "Data Analyst",
+        "company": "Target",
+        "url": "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6002218969",
+        "title": "Data Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6002218969?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6002068587",
+        "title": "IT Delivery",
+        "company": "Infosys Limited",
+        "url": "https://www.adzuna.in/details/6002068587?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6001461608",
+        "title": "Data Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6001451866",
+        "title": "Senior Application Solution Developer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.in/details/6001451866?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6001429083",
+        "title": "Senior Analyst/Associate - Data Analyst",
+        "company": "Future Standard",
+        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6000805333",
+        "title": "Clinical Data Analyst II",
+        "company": "Labcorp",
+        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5994548741",
+        "title": "Senior Data Analyst",
+        "company": "7-Eleven Global Solution Center \u2013 India",
+        "url": "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5993356835",
+        "title": "Senior Data Analyst, Ingredients (6 Months Fixed Contract)",
+        "company": "Euromonitor",
+        "url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5988869393",
+        "title": "Senior Data Analyst",
+        "company": "Eurofins GSC IT DC",
+        "url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5987462482",
+        "title": "Senior Data Analyst",
+        "company": "Target",
+        "url": "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5986177203",
+        "title": "(Senior) Data Analyst",
+        "company": "Euromonitor",
+        "url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5970531286",
+        "title": "Senior Data Analyst",
+        "company": "Noora Health",
+        "url": "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5965395340",
+        "title": "Sr. Data Research Analyst II",
+        "company": "RELX INC",
+        "url": "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5994826359",
+        "title": "Advanced Business Analyst I",
+        "company": "Novo Nordisk",
+        "url": "https://www.adzuna.in/details/5994826359?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5990727962",
+        "title": "Business Analyst",
+        "company": "NetApp",
+        "url": "https://www.adzuna.in/details/5990727962?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5989807319",
+        "title": "Technical Business Analyst \u2013 Data & Digital",
+        "company": "Resmed",
+        "url": "https://www.adzuna.in/details/5989807319?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5989549926",
+        "title": "Business Analyst",
+        "company": "Lokal App",
+        "url": "https://www.adzuna.in/details/5989549926?utm_medium=api&utm_source=be10154b"
+      },
+      {
+        "id": "5989225523",
+        "title": "Business Analyst III",
+        "company": "ThermoFisher Scientific",
+        "url": "https://www.adzuna.in/details/5989225523?utm_medium=api&utm_source=be10154b"
+      }
     ]
   }
 }
-
