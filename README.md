@@ -135,6 +135,25 @@ WRITEUP.md                     One-page engineering rationale
 DEMO_WALKTHROUGH.md            2–3 minute recording script
 ```
 
+## Deploy on Streamlit Community Cloud
+
+1. Open [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
+2. Choose `Eshaj20/talent-market-scout`, branch `main`, and entrypoint `app.py`.
+3. In **Advanced settings → Secrets**, add:
+
+   ```toml
+   GEMINI_API_KEY = "your-gemini-key"
+   GEMINI_MODEL = "gemini-3.1-flash-lite"
+   ADZUNA_APP_ID = "your-adzuna-app-id"
+   ADZUNA_APP_KEY = "your-adzuna-app-key"
+   ADZUNA_COUNTRY = "in"
+   JOB_API_PROVIDER = "adzuna"
+   ```
+
+4. Deploy the app and open the generated public URL.
+
+The application reads Streamlit Cloud secrets directly and does not require committing `.env`. SQLite checkpoints use the deployment filesystem; for durable multi-instance production deployments, configure a shared checkpoint store instead.
+
 ## Known limitations
 
 - Adzuna coverage is provider coverage, not a census of all openings; the total is a sample count.

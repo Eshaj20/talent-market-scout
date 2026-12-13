@@ -1,10 +1,18 @@
 import json
+import os
 from uuid import uuid4
 
 import streamlit as st
 from langgraph.types import Command
 
 from talent_scout.graph import build_graph
+
+# Streamlit Cloud exposes deployment secrets through st.secrets rather than a .env file.
+try:
+    for key, value in st.secrets.items():
+        os.environ.setdefault(key, str(value))
+except Exception:
+    pass
 
 st.set_page_config(
     page_title="Talent Market Scout",
