@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 import requests
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send, interrupt
@@ -30,14 +30,13 @@ from talent_scout.state import ScoutState
 from talent_scout.tools import JobsAPIError, search_jobs, tool_result_to_postings
 
 
-def _model() -> ChatOpenAI:
+def _model() -> ChatGoogleGenerativeAI:
     settings = get_settings()
-    if not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is required. Copy .env.example to .env and add a key.")
-    return ChatOpenAI(
-        model=settings.openai_model,
-        api_key=settings.openai_api_key,
-        temperature=0,
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is required. Copy .env.example to .env and add a key.")
+    return ChatGoogleGenerativeAI(
+        model=settings.gemini_model,
+        google_api_key=settings.gemini_api_key,
         max_retries=2,
     )
 

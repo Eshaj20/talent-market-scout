@@ -38,7 +38,7 @@ The LLM decides ambiguity, search terms/tool arguments, relevance, skill aliases
 
 ## Quick start
 
-Prerequisites: Python 3.11+, an OpenAI API key, and (recommended) free Adzuna credentials.
+Prerequisites: Python 3.11+, a Gemini API key, and (recommended) Adzuna credentials.
 
 ```bash
 git clone <your-public-repository-url>
@@ -53,8 +53,8 @@ cp .env.example .env
 Fill in `.env`:
 
 ```dotenv
-OPENAI_API_KEY=...
-OPENAI_MODEL=gpt-4.1-mini
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-4-hydrogen
 ADZUNA_APP_ID=...
 ADZUNA_APP_KEY=...
 ADZUNA_COUNTRY=in
