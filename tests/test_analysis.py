@@ -58,3 +58,24 @@ def test_hourly_pay_is_annualised():
     rows = [posting("1", salary_min=50, salary_max=50, salary_period="hour", salary_currency="USD")]
     metrics = compute_metrics(rows, [{"relevant_posting_ids": ["1"], "skills": []}])
     assert metrics.salary_median == 104_000
+
+
+def test_reversed_salary_range_is_normalized():
+    rows = [posting("1", salary_min=1_200_000, salary_max=800_000)]
+    metrics = compute_metrics(rows, [{"relevant_posting_ids": ["1"], "skills": []}])
+    assert metrics.salary_median == 1_000_000
+
+
+def test_undisclosed_currency_is_not_aggregated():
+    rows = [posting("1", salary_currency=None)]
+    metrics = compute_metrics(rows, [{"relevant_posting_ids": ["1"], "skills": []}])
+    assert metrics.salary_disclosure_count == 0
+    assert metrics.salary_median is None
+
+
+def test_distinct_source_urls_are_not_collapsed_by_metadata():
+    rows = [
+        posting("1", source_url="https://jobs.example/1"),
+        posting("2", source_url="https://jobs.example/2"),
+    ]
+    assert len(deduplicate_postings(rows)) == 2

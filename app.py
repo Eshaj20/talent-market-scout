@@ -6,14 +6,50 @@ from langgraph.types import Command
 
 from talent_scout.graph import build_graph
 
-st.set_page_config(page_title="Talent Market Scout", page_icon="🧭", layout="wide")
-st.title("🧭 Talent Market Scout")
-st.caption("Evidence-backed demand, pay, skills, and hiring outlook from real job postings.")
+st.set_page_config(
+    page_title="Talent Market Scout",
+    page_icon="🧭",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+st.title("Talent Market Scout")
+st.markdown(
+    """
+    <style>
+    [data-testid="stAppViewContainer"] { background: #f7f8fc; }
+    [data-testid="stHeader"] { background: rgba(247,248,252,.86); }
+    .hero { padding: 1rem 0 1.4rem; }
+    .eyebrow { color: #5b5bd6; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .hero h1 { margin: .35rem 0 .4rem; font-size: 2.35rem; letter-spacing: -.04em; color: #171827; }
+    .hero p { color: #5d6275; font-size: 1.05rem; max-width: 680px; }
+    .panel { background: white; border: 1px solid #e7e9f2; border-radius: 16px;
+      padding: 1rem 1.1rem; box-shadow: 0 5px 18px rgba(34,39,67,.04); }
+    .metric-label { color: #70758a; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+    .metric-value { color: #171827; font-size: 1.55rem; font-weight: 700; margin-top: .2rem; }
+    .muted { color: #70758a; font-size: .88rem; }
+    div[data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e7e9f2; }
+    .stButton > button, .stDownloadButton > button { border-radius: 10px; font-weight: 650; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+st.markdown(
+    """
+    <div class="hero">
+      <div class="eyebrow">Talent intelligence · Adzuna evidence</div>
+      <p>Turn a hiring request into a concise, evidence-backed view of demand,
+      compensation, skills, and hiring difficulty.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 if "graph" not in st.session_state:
     st.session_state.graph = build_graph()
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid4())
+if "research_running" not in st.session_state:
+    st.session_state.research_running = False
 
 
 def interrupt_payload(result: dict):
@@ -21,29 +57,57 @@ def interrupt_payload(result: dict):
     return values[0].value if values else None
 
 
-with st.form("request"):
-    left, right = st.columns(2)
-    role = left.text_input("Role", placeholder="Data Analyst")
-    location = right.text_input("Location", placeholder="Bangalore")
-    details = st.text_area("Optional details", placeholder="Mid-level, hybrid, report in INR")
-    submitted = st.form_submit_button("Scout the market", type="primary")
+with st.sidebar:
+    st.markdown("## Scout a market")
+    st.caption("Describe the role and location. The agent may ask a short clarification question before searching.")
+    with st.form("request"):
+        role = st.text_input("Role", placeholder="Software Engineer")
+        location = st.text_input("Location", placeholder="Bangalore")
+        details = st.text_area("Optional details", placeholder="Entry level, hybrid, salary in INR", height=100)
+        submitted = st.form_submit_button(
+            "Researching..." if st.session_state.research_running else "Scout the market",
+            type="primary",
+            use_container_width=True,
+            disabled=st.session_state.research_running,
+        )
+    st.divider()
+    st.caption("Provider")
+    st.code("Adzuna · real job postings", language=None)
+    st.caption("Results are a provider sample, not a census of the labour market.")
 
 if submitted:
-    st.session_state.thread_id = str(uuid4())
+    if not role.strip() or not location.strip():
+        st.error("Please enter both a role and a location.")
+    else:
+        st.session_state.thread_id = str(uuid4())
+        st.session_state.research_running = True
+        st.session_state.pending_request = {
+            "request": {"role": role, "location": location, "details": details or None},
+            "clarification_rounds": 0,
+            "clarification_history": [],
+            "batch_analyses": [],
+            "analyzed_posting_ids": [],
+        }
+        st.rerun()
+
+if st.session_state.get("research_running") and st.session_state.get("pending_request"):
     config = {"configurable": {"thread_id": st.session_state.thread_id}}
-    with st.spinner("Assessing the request and gathering evidence…"):
+    with st.status("Research in progress", expanded=True) as status:
+        st.write("Assessing the request and planning the search")
+        st.write("Fetching Adzuna postings")
+        st.write("Analyzing relevant postings")
         try:
             st.session_state.result = st.session_state.graph.invoke(
-                {
-                    "request": {"role": role, "location": location, "details": details or None},
-                    "clarification_rounds": 0,
-                    "clarification_history": [],
-                    "batch_analyses": [],
-                },
+                st.session_state.pending_request,
                 config,
             )
+            status.update(label="Research complete", state="complete", expanded=False)
         except Exception as exc:
+            status.update(label="Research failed", state="error", expanded=True)
             st.error(f"The run could not start: {exc}")
+        finally:
+            st.session_state.research_running = False
+            st.session_state.pending_request = None
 
 result = st.session_state.get("result")
 if result and (payload := interrupt_payload(result)):
@@ -65,12 +129,41 @@ if result and (payload := interrupt_payload(result)):
 
 elif result and result.get("brief"):
     brief = result["brief"]
+    notes = brief.get("run_notes", {})
+    metrics = [
+        ("Relevant postings", notes.get("postings_analysed", "—")),
+        ("Postings fetched", notes.get("fetched_postings", "—")),
+        ("Fetch attempts", notes.get("fetch_attempts", result.get("fetch_attempts", "—"))),
+        ("Evidence sources", len(notes.get("source_urls", []))),
+    ]
     st.success(f"Hiring outlook: {brief['hiring_outlook']}")
-    st.markdown(result["brief_markdown"])
-    col1, col2 = st.columns(2)
-    col1.download_button("Download JSON", json.dumps(brief, indent=2), "market-brief.json", "application/json")
-    col2.download_button("Download Markdown", result["brief_markdown"], "market-brief.md", "text/markdown")
-    with st.expander("Search plan and trace"):
+    metric_cols = st.columns(4)
+    for column, (label, value) in zip(metric_cols, metrics, strict=True):
+        with column:
+            st.markdown(
+                f'<div class="panel"><div class="metric-label">{label}</div>'
+                f'<div class="metric-value">{value}</div></div>',
+                unsafe_allow_html=True,
+            )
+
+    brief_tab, evidence_tab, trace_tab = st.tabs(["Market brief", "Evidence", "Run details"])
+    with brief_tab:
+        st.markdown(result["brief_markdown"])
+    with evidence_tab:
+        evidence = notes.get("evidence_postings", []) or result.get("evidence_postings", [])
+        if evidence:
+            for posting in evidence:
+                title = posting.get("title", "Posting")
+                company = posting.get("company") or posting.get("organisation") or "Unknown employer"
+                url = posting.get("url") or posting.get("redirect_url")
+                label = f"{title} — {company}"
+                if url:
+                    st.markdown(f"- [{label}]({url})")
+                else:
+                    st.markdown(f"- {label}")
+        else:
+            st.info("No individual posting evidence was returned for this run.")
+    with trace_tab:
         st.json(
             {
                 "search_plan": result.get("search_plan"),
@@ -78,3 +171,20 @@ elif result and result.get("brief"):
                 "warnings": result.get("fetch_warnings", []),
             }
         )
+
+    st.markdown("### Export")
+    col1, col2 = st.columns(2)
+    col1.download_button(
+        "Download JSON",
+        json.dumps(brief, indent=2),
+        "market-brief.json",
+        "application/json",
+        use_container_width=True,
+    )
+    col2.download_button(
+        "Download Markdown",
+        result["brief_markdown"],
+        "market-brief.md",
+        "text/markdown",
+        use_container_width=True,
+    )

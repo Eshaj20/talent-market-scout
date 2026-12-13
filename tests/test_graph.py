@@ -2,7 +2,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send
 
-from talent_scout.graph import clarify, dispatch_batches, route_after_fetch, route_clarity
+from talent_scout.graph import clarify, dispatch_batches, route_after_analysis, route_after_fetch, route_clarity
 from talent_scout.state import ScoutState
 
 
@@ -28,7 +28,39 @@ def test_more_than_200_postings_fan_out_into_batches(monkeypatch):
     from talent_scout.config import get_settings
 
     get_settings.cache_clear()
-    sends = dispatch_batches({"postings": [{"id": str(i)} for i in range(205)], "request": {}})
+
+
+def test_batch_dispatch_skips_postings_already_analyzed(monkeypatch):
+    monkeypatch.setenv("ANALYSIS_BATCH_SIZE", "100")
+    from talent_scout.config import get_settings
+
+    get_settings.cache_clear()
+    sends = dispatch_batches(
+        {
+            "postings": [{"id": str(i)} for i in range(3)],
+            "request": {},
+            "analyzed_posting_ids": ["0", "1"],
+        }
+    )
+    assert len(sends) == 1
+    assert sends[0].node == "analyze_batch"
+    assert [item["id"] for item in sends[0].arg["batch"]] == ["2"]
+    get_settings.cache_clear()
+
+
+def test_analysis_route_broadens_when_relevant_sample_is_thin(monkeypatch):
+    monkeypatch.setenv("MIN_RELEVANT_POSTINGS", "20")
+    monkeypatch.setenv("MAX_FETCH_RETRIES", "2")
+    from talent_scout.config import get_settings
+
+    get_settings.cache_clear()
+    assert route_after_analysis({"metrics": {"relevant_postings": 11}, "fetch_attempts": 1}) == "broaden_search"
+    assert route_after_analysis({"metrics": {"relevant_postings": 11}, "fetch_attempts": 3}) == "write_brief"
+    assert route_after_analysis({"metrics": {"relevant_postings": 25}, "fetch_attempts": 1}) == "write_brief"
+    get_settings.cache_clear()
+    sends = dispatch_batches(
+        {"postings": [{"id": str(i)} for i in range(205)], "request": {}, "analyzed_posting_ids": []}
+    )
     assert isinstance(sends, list)
     assert len(sends) == 3
     assert all(isinstance(item, Send) for item in sends)
