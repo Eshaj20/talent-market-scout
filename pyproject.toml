@@ -28,6 +28,9 @@ dev = [
   "ruff>=0.9,<1",
 ]
 
+[tool.poetry]
+packages = [{ include = "talent_scout", from = "src" }]
+
 [project.scripts]
 talent-scout = "talent_scout.cli:main"
 
