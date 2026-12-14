@@ -37,6 +37,9 @@ st.markdown(
     .metric-label { color: #70758a; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
     .metric-value { color: #171827; font-size: 1.55rem; font-weight: 700; margin-top: .2rem; }
     .muted { color: #70758a; font-size: .88rem; }
+    .outlook-card { background: #0b3d2e; border-radius: 14px; padding: 1rem 1.2rem; margin: .5rem 0 1.2rem; }
+    .outlook-label { color: #b8f3d7 !important; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+    .outlook-value { color: #ffffff !important; font-size: 1.35rem; font-weight: 750; margin-top: .25rem; }
     [data-testid="stAppViewContainer"] h1,
     [data-testid="stAppViewContainer"] h2,
     [data-testid="stAppViewContainer"] h3,
@@ -184,7 +187,11 @@ elif result and result.get("brief"):
         ("Fetch attempts", notes.get("fetch_attempts", result.get("fetch_attempts", "—"))),
         ("Evidence sources", len(notes.get("source_urls", []))),
     ]
-    st.success(f"Hiring outlook: {brief['hiring_outlook']}")
+    st.markdown(
+        f'<div class="outlook-card"><div class="outlook-label">Hiring outlook</div>'
+        f'<div class="outlook-value">{brief["hiring_outlook"]}</div></div>',
+        unsafe_allow_html=True,
+    )
     metric_cols = st.columns(4)
     for column, (label, value) in zip(metric_cols, metrics, strict=True):
         with column:
