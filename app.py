@@ -57,7 +57,26 @@ st.markdown(
       color: #171827 !important;
     }
     div[data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e7e9f2; }
-    .stButton > button, .stDownloadButton > button { border-radius: 10px; font-weight: 650; }
+    .stButton > button, .stDownloadButton > button {
+      border-radius: 10px;
+      font-weight: 650;
+      color: #ffffff !important;
+      background: #171827 !important;
+      border: 1px solid #171827 !important;
+    }
+    .stButton > button p, .stDownloadButton > button p,
+    .stButton > button span, .stDownloadButton > button span {
+      color: #ffffff !important;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      background: #34375c !important;
+      border-color: #34375c !important;
+    }
+    .stButton > button:disabled, .stDownloadButton > button:disabled {
+      color: #5d6275 !important;
+      background: #e7e9f2 !important;
+      border-color: #d5d8e5 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
