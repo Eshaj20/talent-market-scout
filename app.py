@@ -59,8 +59,28 @@ st.markdown(
     [data-testid="stStatusWidget"] p {
       color: #171827 !important;
     }
-    div[data-testid="stSidebar"] { background: #fff !important; border-right: 1px solid #e7e9f2; }
-    div[data-testid="stSidebar"] * { color: #171827 !important; }
+    section[data-testid="stSidebar"],
+    div[data-testid="stSidebar"],
+    div[data-testid="stSidebar"] > div:first-child {
+      background: #ffffff !important;
+      border-right: 1px solid #e7e9f2;
+    }
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] *,
+    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] * {
+      color: #171827 !important;
+      opacity: 1 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stCodeBlock"],
+    section[data-testid="stSidebar"] [data-testid="stCodeBlock"] * {
+      color: #ffffff !important;
+      background: #171827 !important;
+    }
+    section[data-testid="stSidebar"] hr { border-color: #d5d8e5 !important; }
     div[data-testid="stSidebar"] input,
     div[data-testid="stSidebar"] textarea {
       color: #171827 !important;
