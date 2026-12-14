@@ -291,6 +291,20 @@ def _clean_description(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value)).strip()[:1200]
 
 
+def _entry_level_requested(request: dict[str, Any]) -> bool:
+    text = f"{request.get('role', '')} {request.get('details', '')}".lower()
+    return bool(re.search(r"\b(entry[- ]level|junior|graduate|new grad|early career|associate)\b", text))
+
+
+def _seniority_conflict(title: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(senior|sr\.?|lead|staff|principal|manager|director|architect|head|vp|chief)\b",
+            title.lower(),
+        )
+    )
+
+
 def analyze_batch(state: ScoutState) -> dict[str, Any]:
     compact = [
         {
@@ -311,7 +325,9 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
                     "Analyse job ads for the requested role. Mark only genuinely relevant posting IDs. "
                     "Extract concrete skills requested by employers, count each skill at most once per "
                     "posting, merge spelling aliases (for example Postgres/PostgreSQL), and exclude generic "
-                    "traits such as communication. Counts must never exceed the relevant posting count."
+                    "traits such as communication. Counts must never exceed the relevant posting count. "
+                    "Respect the requested seniority; do not mark senior, lead, staff, principal, manager, "
+                    "director, architect, head, VP, or chief roles relevant to an entry-level request."
                 )
             ),
             HumanMessage(
@@ -338,6 +354,15 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
         }
     valid_ids = {str(item["id"]) for item in compact}
     result.relevant_posting_ids = [value for value in result.relevant_posting_ids if value in valid_ids]
+    if _entry_level_requested(state.get("request", {})):
+        conflicting_ids = {
+            str(item["id"])
+            for item in compact
+            if _seniority_conflict(str(item.get("title", "")))
+        }
+        result.relevant_posting_ids = [
+            value for value in result.relevant_posting_ids if value not in conflicting_ids
+        ]
     for skill in result.skills:
         skill.posting_count = min(skill.posting_count, len(result.relevant_posting_ids))
     result.skills = [skill for skill in result.skills if skill.posting_count > 0]

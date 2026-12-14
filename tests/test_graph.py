@@ -2,7 +2,15 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send
 
-from talent_scout.graph import clarify, dispatch_batches, route_after_analysis, route_after_fetch, route_clarity
+from talent_scout.graph import (
+    _entry_level_requested,
+    _seniority_conflict,
+    clarify,
+    dispatch_batches,
+    route_after_analysis,
+    route_after_fetch,
+    route_clarity,
+)
 from talent_scout.state import ScoutState
 
 
@@ -86,3 +94,9 @@ def test_clarification_interrupt_resumes_same_thread():
     resumed = graph.invoke(Command(resume={"Which engineering discipline?": "Software engineering"}), config)
     assert resumed["clarification_rounds"] == 1
     assert resumed["clarification_history"][0]["answer"] == "Software engineering"
+
+
+def test_entry_level_requests_reject_senior_titles():
+    assert _entry_level_requested({"role": "Software Engineer", "details": "Entry level"})
+    assert _seniority_conflict("Senior Software Engineer")
+    assert not _seniority_conflict("Junior Software Engineer")
