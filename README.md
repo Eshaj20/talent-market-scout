@@ -2,7 +2,13 @@
 
 A human-in-the-loop AI agent that turns a hiring request into an evidence-backed talent market brief. It searches real job advertisements, filters and deduplicates them, analyses demand/pay/skills, and returns the same brief as validated JSON and readable Markdown.
 
-## Why this design
+**Live demo:** [talent-market-scout.streamlit.app](https://talent-market-scout-d6mrtqdbkg7hsu6xhchjue.streamlit.app/)
+
+**Repository:** [github.com/Eshaj20/talent-market-scout](https://github.com/Eshaj20/talent-market-scout)
+
+Enter a role and location, optionally add seniority or work preferences, and click **Scout the market**. The app may ask a clarification question, searches Adzuna, analyzes the evidence, and shows the brief with source links. Role and location are required; optional details improve filtering.
+
+## How it works
 
 The workflow is an explicit LangGraph `StateGraph`; it is not a chat loop hidden behind an agent helper. Nodes do one unit of work and conditional edges own the two important decisions: whether clarification is needed and whether the search has enough evidence.
 
