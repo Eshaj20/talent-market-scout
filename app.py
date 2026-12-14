@@ -59,7 +59,22 @@ st.markdown(
     [data-testid="stStatusWidget"] p {
       color: #171827 !important;
     }
-    div[data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e7e9f2; }
+    div[data-testid="stSidebar"] { background: #fff !important; border-right: 1px solid #e7e9f2; }
+    div[data-testid="stSidebar"] * { color: #171827 !important; }
+    div[data-testid="stSidebar"] input,
+    div[data-testid="stSidebar"] textarea {
+      color: #171827 !important;
+      background: #ffffff !important;
+      caret-color: #171827 !important;
+    }
+    div[data-testid="stSidebar"] .stButton > button {
+      color: #ffffff !important;
+      background: #171827 !important;
+    }
+    div[data-testid="stSidebar"] .stButton > button:disabled {
+      color: #5d6275 !important;
+      background: #e7e9f2 !important;
+    }
     .stButton > button, .stDownloadButton > button {
       border-radius: 10px;
       font-weight: 650;
@@ -141,6 +156,7 @@ if submitted:
         }
         st.rerun()
 
+research_finished = False
 if st.session_state.get("research_running") and st.session_state.get("pending_request"):
     config = {"configurable": {"thread_id": st.session_state.thread_id}}
     with st.status("Research in progress", expanded=True) as status:
@@ -159,6 +175,10 @@ if st.session_state.get("research_running") and st.session_state.get("pending_re
         finally:
             st.session_state.research_running = False
             st.session_state.pending_request = None
+            research_finished = True
+
+if research_finished:
+    st.rerun()
 
 result = st.session_state.get("result")
 if result and (payload := interrupt_payload(result)):
