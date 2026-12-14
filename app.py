@@ -115,6 +115,47 @@ st.markdown(
       background: #e7e9f2 !important;
       border-color: #d5d8e5 !important;
     }
+    /* Final palette: calm light surfaces, navy text, and one purple action accent. */
+    .stApp, [data-testid="stAppViewContainer"] { background: #f6f7fb !important; }
+    [data-testid="stMainBlockContainer"] { max-width: 1180px; padding-top: 2.2rem; }
+    [data-testid="stSidebar"] { background: #ffffff !important; }
+    [data-testid="stSidebar"] [data-testid="stForm"] {
+      background: #f8f9fd; border: 1px solid #e3e6f0; border-radius: 14px; padding: 1rem;
+    }
+    [data-testid="stSidebar"] input, [data-testid="stSidebar"] textarea,
+    [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea {
+      border: 1px solid #cfd4e3 !important; border-radius: 10px !important;
+      background: #ffffff !important; color: #171827 !important; font-size: .96rem;
+    }
+    [data-testid="stSidebar"] input:focus, [data-testid="stSidebar"] textarea:focus,
+    [data-testid="stTextInput"] input:focus, [data-testid="stTextArea"] textarea:focus {
+      border-color: #5b5bd6 !important; box-shadow: 0 0 0 2px rgba(91,91,214,.16) !important;
+    }
+    .stButton > button, .stDownloadButton > button {
+      min-height: 2.7rem; background: #5146c7 !important; border-color: #5146c7 !important;
+      box-shadow: 0 5px 12px rgba(81,70,199,.18);
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      background: #4036a8 !important; border-color: #4036a8 !important;
+    }
+    [data-testid="stSidebar"] .stButton > button {
+      background: #5146c7 !important; border-color: #5146c7 !important;
+    }
+    [data-testid="stSidebar"] .stButton > button:hover {
+      background: #4036a8 !important; border-color: #4036a8 !important;
+    }
+    .stButton > button:disabled, .stDownloadButton > button:disabled {
+      background: #e4e6ef !important; border-color: #d4d8e5 !important;
+      color: #697086 !important; box-shadow: none;
+    }
+    [data-testid="stStatusWidget"] {
+      background: #ffffff !important; border: 1px solid #dfe3ee !important; border-radius: 12px;
+    }
+    [data-baseweb="tab-list"] { gap: .35rem; border-bottom: 1px solid #dfe3ee; }
+    [data-baseweb="tab"] { color: #697086 !important; font-weight: 600; }
+    [aria-selected="true"][data-baseweb="tab"] { color: #5146c7 !important; }
+    [data-testid="stAlert"] { border-radius: 12px; }
+    code { color: #3f3a9e !important; background: #eef0ff !important; }
     </style>
     """,
     unsafe_allow_html=True,
