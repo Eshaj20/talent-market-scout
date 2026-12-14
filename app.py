@@ -24,6 +24,8 @@ st.title("Talent Market Scout")
 st.markdown(
     """
     <style>
+    :root { --text-color: #171827; }
+    body, [data-testid="stAppViewContainer"] { color: #171827; }
     [data-testid="stAppViewContainer"] { background: #f7f8fc; }
     [data-testid="stHeader"] { background: rgba(247,248,252,.86); }
     .hero { padding: 1rem 0 1.4rem; }
@@ -35,6 +37,25 @@ st.markdown(
     .metric-label { color: #70758a; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
     .metric-value { color: #171827; font-size: 1.55rem; font-weight: 700; margin-top: .2rem; }
     .muted { color: #70758a; font-size: .88rem; }
+    [data-testid="stAppViewContainer"] h1,
+    [data-testid="stAppViewContainer"] h2,
+    [data-testid="stAppViewContainer"] h3,
+    [data-testid="stAppViewContainer"] h4,
+    [data-testid="stAppViewContainer"] p,
+    [data-testid="stAppViewContainer"] label,
+    [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] {
+      color: #171827 !important;
+    }
+    [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] a {
+      color: #4f46c5 !important;
+    }
+    [data-testid="stAppViewContainer"] [data-baseweb="tab"] {
+      color: #5d6275 !important;
+    }
+    [data-testid="stStatusWidget"] summary,
+    [data-testid="stStatusWidget"] p {
+      color: #171827 !important;
+    }
     div[data-testid="stSidebar"] { background: #fff; border-right: 1px solid #e7e9f2; }
     .stButton > button, .stDownloadButton > button { border-radius: 10px; font-weight: 650; }
     </style>
