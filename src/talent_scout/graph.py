@@ -305,6 +305,16 @@ def _seniority_conflict(title: str) -> bool:
     )
 
 
+def _conflicting_posting_ids(request: dict[str, Any], postings: list[dict[str, Any]]) -> set[str]:
+    if not _entry_level_requested(request):
+        return set()
+    return {
+        str(item.get("id"))
+        for item in postings
+        if _seniority_conflict(str(item.get("title", "")))
+    }
+
+
 def analyze_batch(state: ScoutState) -> dict[str, Any]:
     compact = [
         {
@@ -355,11 +365,7 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
     valid_ids = {str(item["id"]) for item in compact}
     result.relevant_posting_ids = [value for value in result.relevant_posting_ids if value in valid_ids]
     if _entry_level_requested(state.get("request", {})):
-        conflicting_ids = {
-            str(item["id"])
-            for item in compact
-            if _seniority_conflict(str(item.get("title", "")))
-        }
+        conflicting_ids = _conflicting_posting_ids(state.get("request", {}), compact)
         result.relevant_posting_ids = [
             value for value in result.relevant_posting_ids if value not in conflicting_ids
         ]
@@ -373,7 +379,15 @@ def analyze_batch(state: ScoutState) -> dict[str, Any]:
 
 
 def merge_analysis(state: ScoutState) -> dict[str, Any]:
-    metrics = compute_metrics(state.get("postings", []), state.get("batch_analyses", []))
+    conflicting_ids = _conflicting_posting_ids(state.get("request", {}), state.get("postings", []))
+    batches = []
+    for batch in state.get("batch_analyses", []):
+        filtered = dict(batch)
+        filtered["relevant_posting_ids"] = [
+            posting_id for posting_id in batch.get("relevant_posting_ids", []) if str(posting_id) not in conflicting_ids
+        ]
+        batches.append(filtered)
+    metrics = compute_metrics(state.get("postings", []), batches)
     return {"metrics": metrics.model_dump()}
 
 
@@ -458,6 +472,7 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
     relevant_ids = {
         posting_id for batch in state.get("batch_analyses", []) for posting_id in batch.get("relevant_posting_ids", [])
     }
+    relevant_ids -= _conflicting_posting_ids(state.get("request", {}), state.get("postings", []))
     evidence_postings = [
         {
             "id": str(posting["id"]),
