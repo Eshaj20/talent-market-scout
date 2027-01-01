@@ -181,12 +181,29 @@ st.markdown(
     .empty-state-item { padding:.7rem .75rem; border-radius:11px; background:rgba(255,255,255,.72); border:1px solid #e6e8f3; }
     .empty-state-item strong { display:block; color:#303654; font-size:.86rem; margin-bottom:.18rem; }
     .empty-state-item span { color:#737b91; font-size:.77rem; line-height:1.4; }
+    .live-sticker { display:inline-flex; align-items:center; gap:.45rem; padding:.38rem .7rem;
+      border:1px solid #d8d8f5; border-radius:999px; background:rgba(255,255,255,.78);
+      color:#5146c7; font-size:.68rem; font-weight:800; letter-spacing:.1em;
+      box-shadow:0 5px 14px rgba(81,70,199,.08); }
+    .live-sticker-dot { width:.48rem; height:.48rem; border-radius:50%; background:#27ae86;
+      box-shadow:0 0 0 4px rgba(39,174,134,.12); animation:scout-live-pulse 2.2s ease-in-out infinite; }
     /* Portfolio polish: restrained gradients, depth, and clear interaction states. */
     [data-testid="stAppViewContainer"] {
       background:
         radial-gradient(circle at 8% 0%, rgba(99,102,241,.10), transparent 28rem),
         radial-gradient(circle at 92% 12%, rgba(20,184,166,.08), transparent 26rem), #f6f7fb !important;
     }
+    [data-testid="stAppViewContainer"]::before,
+    [data-testid="stAppViewContainer"]::after {
+      content:""; position:fixed; z-index:0; pointer-events:none; border-radius:50%; filter:blur(2px);
+    }
+    [data-testid="stAppViewContainer"]::before { width:20rem; height:20rem; top:8rem; right:-9rem;
+      background:radial-gradient(circle, rgba(112,104,230,.13), rgba(112,104,230,0) 68%);
+      animation:scout-orb-drift 12s ease-in-out infinite; }
+    [data-testid="stAppViewContainer"]::after { width:16rem; height:16rem; bottom:-5rem; left:28%;
+      background:radial-gradient(circle, rgba(39,174,134,.09), rgba(39,174,134,0) 68%);
+      animation:scout-orb-drift 15s ease-in-out -4s infinite reverse; }
+    [data-testid="stMainBlockContainer"], [data-testid="stSidebar"] { position:relative; z-index:1; }
     [data-testid="stMainBlockContainer"] { padding-bottom: 4rem; }
     [data-testid="stSidebar"] {
       box-shadow: 10px 0 30px rgba(25,32,61,.045);
@@ -235,6 +252,14 @@ st.markdown(
       0%, 100% { box-shadow: 0 12px 24px rgba(11,61,46,.14); }
       50% { box-shadow: 0 16px 30px rgba(11,61,46,.21); }
     }
+    @keyframes scout-live-pulse {
+      0%, 100% { opacity:1; transform:scale(1); }
+      50% { opacity:.58; transform:scale(.82); }
+    }
+    @keyframes scout-orb-drift {
+      0%, 100% { transform:translate3d(0,0,0); }
+      50% { transform:translate3d(-18px,14px,0); }
+    }
     .hero, .trust-row, .workflow-strip, .outlook-card, [data-testid="stTabs"] {
       animation: scout-fade-up .55s cubic-bezier(.22,1,.36,1) both;
     }
@@ -281,6 +306,7 @@ st.markdown(
 st.markdown(
     """
     <div class="hero">
+      <div class="live-sticker"><span class="live-sticker-dot"></span> LIVE EVIDENCE</div>
       <div class="eyebrow">Talent intelligence · Adzuna evidence</div>
       <p>Turn a hiring request into a concise, evidence-backed view of demand,
       compensation, skills, and hiring difficulty.</p>
