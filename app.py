@@ -182,12 +182,12 @@ st.markdown(
     .empty-state-item strong { display:block; color:#303654; font-size:.86rem; margin-bottom:.18rem; }
     .empty-state-item span { color:#737b91; font-size:.77rem; line-height:1.4; }
     .provider-badge { display:flex; align-items:center; gap:.6rem; padding:.78rem .85rem;
-      border-radius:12px; color:#ffffff; background:linear-gradient(135deg,#20243b,#29204c);
+      border-radius:12px; color:#ffffff !important; background:linear-gradient(135deg,#20243b,#29204c);
       border:1px solid rgba(255,255,255,.08); box-shadow:0 8px 18px rgba(32,36,59,.14); }
     .provider-mark { display:grid; place-items:center; width:1.7rem; height:1.7rem; border-radius:8px;
       color:#fff; background:linear-gradient(135deg,#ff4d6d,#8b5cf6); font-size:.72rem; font-weight:800; }
-    .provider-copy strong { display:block; color:#fff; font-size:.86rem; }
-    .provider-copy span { display:block; color:#c9cce0; font-size:.72rem; margin-top:.1rem; }
+    .provider-copy strong { display:block; color:#fff !important; font-size:.86rem; }
+    .provider-copy span { display:block; color:#c9cce0 !important; font-size:.72rem; margin-top:.1rem; }
     .live-sticker { display:inline-flex; align-items:center; gap:.45rem; padding:.38rem .7rem;
       border:1px solid #d8d8f5; border-radius:999px; background:rgba(255,255,255,.78);
       color:#5146c7; font-size:.68rem; font-weight:800; letter-spacing:.1em;
@@ -227,6 +227,17 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stCodeBlock"],
     [data-testid="stSidebar"] [data-testid="stCodeBlock"] pre {
       background: #20243b !important; border-radius: 10px !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+      color:#697086 !important; opacity:1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-badge,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-copy strong {
+      color:#ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-copy span {
+      color:#c9cce0 !important;
     }
     .hero h1 { text-shadow: 0 8px 24px rgba(81,70,199,.10); }
     .panel, .workflow-step, .trust-pill {
