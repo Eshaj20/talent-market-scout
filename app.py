@@ -174,6 +174,66 @@ st.markdown(
     .workflow-step strong { display:block; color:#27304a; font-size:.9rem; margin-bottom:.2rem; }
     .workflow-step span { color:#697086; font-size:.8rem; line-height:1.4; }
     .workflow-number { color:#5146c7; font-size:.7rem; font-weight:800; letter-spacing:.1em; }
+    /* Portfolio polish: restrained gradients, depth, and clear interaction states. */
+    [data-testid="stAppViewContainer"] {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(99,102,241,.10), transparent 28rem),
+        radial-gradient(circle at 92% 12%, rgba(20,184,166,.08), transparent 26rem), #f6f7fb !important;
+    }
+    [data-testid="stMainBlockContainer"] { padding-bottom: 4rem; }
+    [data-testid="stSidebar"] {
+      box-shadow: 10px 0 30px rgba(25,32,61,.045);
+    }
+    .hero h1 { text-shadow: 0 8px 24px rgba(81,70,199,.10); }
+    .panel, .workflow-step, .trust-pill {
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(10px);
+    }
+    .stButton > button, .stDownloadButton > button {
+      background: linear-gradient(135deg, #5b55d9 0%, #4338b8 100%) !important;
+      border: 0 !important;
+      box-shadow: 0 9px 20px rgba(81,70,199,.24);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 25px rgba(81,70,199,.30);
+    }
+    .stButton > button:focus-visible, .stDownloadButton > button:focus-visible {
+      outline: 3px solid rgba(91,85,217,.28) !important;
+      outline-offset: 2px;
+    }
+    [data-baseweb="tab-list"] { background: rgba(255,255,255,.55); border-radius: 12px 12px 0 0; padding: .2rem .35rem 0; }
+    [aria-selected="true"][data-baseweb="tab"] { background: #eef0ff; border-radius: 8px 8px 0 0; }
+    .outlook-card { box-shadow: 0 12px 24px rgba(11,61,46,.16); }
+    @keyframes scout-fade-up {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scout-soft-pulse {
+      0%, 100% { box-shadow: 0 12px 24px rgba(11,61,46,.14); }
+      50% { box-shadow: 0 16px 30px rgba(11,61,46,.21); }
+    }
+    .hero, .trust-row, .workflow-strip, .outlook-card, [data-testid="stTabs"] {
+      animation: scout-fade-up .55s cubic-bezier(.22,1,.36,1) both;
+    }
+    .workflow-step:nth-child(2) { animation-delay: .08s; }
+    .workflow-step:nth-child(3) { animation-delay: .16s; }
+    .panel { animation: scout-fade-up .5s cubic-bezier(.22,1,.36,1) both; }
+    .outlook-card { animation: scout-fade-up .55s cubic-bezier(.22,1,.36,1) both, scout-soft-pulse 4s ease-in-out 1s infinite; }
+    .trust-pill, .workflow-step, .panel {
+      transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .trust-pill:hover, .workflow-step:hover {
+      background: #fbfbff;
+      border-color: #c9c9f2;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(25,32,61,.08);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
     @media (max-width: 760px) {
       [data-testid="stMainBlockContainer"] { padding: 1.1rem .9rem 2rem; }
       [data-testid="stSidebar"] { min-width: 280px; max-width: 320px; }
