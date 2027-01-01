@@ -174,6 +174,13 @@ st.markdown(
     .workflow-step strong { display:block; color:#27304a; font-size:.9rem; margin-bottom:.2rem; }
     .workflow-step span { color:#697086; font-size:.8rem; line-height:1.4; }
     .workflow-number { color:#5146c7; font-size:.7rem; font-weight:800; letter-spacing:.1em; }
+    .empty-state { margin-top:.35rem; padding:1.1rem 1.2rem; border:1px solid #dfe3f1; border-radius:16px;
+      background:linear-gradient(135deg, rgba(255,255,255,.96), rgba(244,244,255,.82)); }
+    .empty-state-title { color:#20243b; font-size:1.02rem; font-weight:750; margin-bottom:.8rem; }
+    .empty-state-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+    .empty-state-item { padding:.7rem .75rem; border-radius:11px; background:rgba(255,255,255,.72); border:1px solid #e6e8f3; }
+    .empty-state-item strong { display:block; color:#303654; font-size:.86rem; margin-bottom:.18rem; }
+    .empty-state-item span { color:#737b91; font-size:.77rem; line-height:1.4; }
     /* Portfolio polish: restrained gradients, depth, and clear interaction states. */
     [data-testid="stAppViewContainer"] {
       background:
@@ -183,6 +190,19 @@ st.markdown(
     [data-testid="stMainBlockContainer"] { padding-bottom: 4rem; }
     [data-testid="stSidebar"] {
       box-shadow: 10px 0 30px rgba(25,32,61,.045);
+    }
+    [data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder,
+    [data-testid="stSidebar"] [data-testid="stTextArea"] textarea::placeholder {
+      color: #7d8498 !important; opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] button[kind="primary"],
+    [data-testid="stSidebar"] .stButton > button {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #5b55d9 0%, #4338b8 100%) !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stCodeBlock"],
+    [data-testid="stSidebar"] [data-testid="stCodeBlock"] pre {
+      background: #20243b !important; border-radius: 10px !important;
     }
     .hero h1 { text-shadow: 0 8px 24px rgba(81,70,199,.10); }
     .panel, .workflow-step, .trust-pill {
@@ -240,6 +260,7 @@ st.markdown(
       h1 { font-size: 2.15rem !important; }
       .hero { padding-bottom: 1rem; margin-bottom: 1rem; }
       .hero p { font-size: .96rem; }
+      .empty-state-grid { grid-template-columns:1fr; }
     }
     .eyebrow { color: #5146c7 !important; font-size: .7rem; letter-spacing: .16em; }
     .panel { border-color: #e1e5ef; box-shadow: 0 10px 28px rgba(25,32,61,.06);
@@ -312,6 +333,21 @@ if "result" not in st.session_state and st.query_params.get("thread_id"):
     except Exception:
         # A missing or expired thread should not prevent a fresh search.
         pass
+
+if not st.session_state.get("result"):
+    st.markdown(
+        """
+        <div class="empty-state">
+          <div class="empty-state-title">A market brief built for a decision, not just a search.</div>
+          <div class="empty-state-grid">
+            <div class="empty-state-item"><strong>Demand signal</strong><span>Relevant posting volume and hiring activity.</span></div>
+            <div class="empty-state-item"><strong>Compensation context</strong><span>Advertised salary evidence, normalized annually.</span></div>
+            <div class="empty-state-item"><strong>Actionable skills</strong><span>Employer-requested skills with source links.</span></div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def interrupt_payload(result: dict):
