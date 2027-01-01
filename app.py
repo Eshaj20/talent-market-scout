@@ -279,6 +279,33 @@ st.markdown(
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    /* Bright professional palette */
+    [data-testid="stAppViewContainer"], .stApp {
+      background:
+        radial-gradient(circle at 12% 6%, rgba(255,77,109,.16), transparent 23rem),
+        radial-gradient(circle at 88% 9%, rgba(34,211,238,.18), transparent 25rem),
+        linear-gradient(135deg, #fbf9ff 0%, #f4fbff 52%, #fff9f4 100%) !important;
+    }
+    h1 { background:linear-gradient(100deg, #5b21b6 0%, #db2777 48%, #0891b2 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent !important; }
+    .eyebrow { color:#7c3aed !important; }
+    .live-sticker { color:#c026d3; border-color:#f0abfc; background:linear-gradient(135deg,#fff1fb,#effcff); }
+    .workflow-step:nth-child(1) { border-top:3px solid #ff4d6d; }
+    .workflow-step:nth-child(2) { border-top:3px solid #06b6d4; }
+    .workflow-step:nth-child(3) { border-top:3px solid #8b5cf6; }
+    .workflow-number { color:#db2777; }
+    .trust-pill { border-color:#d8ccff; background:linear-gradient(135deg,#ffffff,#f5f1ff); }
+    .trust-pill:nth-child(2) { border-color:#b7edf5; }
+    .empty-state { border-color:#ddd6fe; background:linear-gradient(135deg,rgba(255,241,248,.95),rgba(239,252,255,.9)); }
+    .empty-state-item:nth-child(1) { border-left:3px solid #ff4d6d; }
+    .empty-state-item:nth-child(2) { border-left:3px solid #06b6d4; }
+    .empty-state-item:nth-child(3) { border-left:3px solid #8b5cf6; }
+    .stButton > button, .stDownloadButton > button,
+    [data-testid="stSidebar"] button[kind="primary"], [data-testid="stSidebar"] .stButton > button {
+      background:linear-gradient(110deg,#ff4d6d 0%,#db2777 45%,#7c3aed 100%) !important;
+      box-shadow:0 10px 24px rgba(219,39,119,.28) !important;
+    }
+    .outlook-card { background:linear-gradient(120deg,#075985,#047857) !important; }
     @media (max-width: 760px) {
       [data-testid="stMainBlockContainer"] { padding: 1.1rem .9rem 2rem; }
       [data-testid="stSidebar"] { min-width: 280px; max-width: 320px; }
