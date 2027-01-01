@@ -345,6 +345,78 @@ st.markdown(
     [data-testid="stMarkdownContainer"] li { color: #3f475b !important; line-height: 1.6; }
     [data-testid="stSidebar"] { min-width: 320px; max-width: 360px; }
     [data-testid="stSidebar"] h2 { color: #111426 !important; font-size: 1.25rem; letter-spacing: -.02em; }
+    /* A cohesive palette and explicit contrast for Streamlit's light and dark themes. */
+    .stApp, [data-testid="stAppViewContainer"] {
+      background: radial-gradient(ellipse at 95% 0%, #d8eff0 0, transparent 38%),
+        radial-gradient(ellipse at 40% 0%, #ebe5fb 0, transparent 42%), #f8f9fc !important;
+    }
+    [data-testid="stHeader"] { background: rgba(248,249,252,.88) !important; }
+    [data-testid="stAppViewContainer"]::before,
+    [data-testid="stAppViewContainer"]::after { display:none; }
+    [data-testid="stMainBlockContainer"] { max-width: 1100px; padding-top: 2.8rem; }
+    [data-testid="stMain"] h1 {
+      background:none; color:#17233b !important; -webkit-text-fill-color:#17233b;
+      font-size:clamp(2.35rem,4.2vw,3.5rem) !important; font-weight:750 !important;
+      letter-spacing:-.045em !important;
+    }
+    .hero { margin-top:.4rem; padding:0 0 1.6rem; border-color:#dfe5ed; }
+    .hero p { max-width:650px; color:#53617a !important; line-height:1.7; }
+    .eyebrow { color:#365f80 !important; margin-top:1rem; }
+    .live-sticker { background:#e9f6f1; border-color:#b9dfd0; color:#17694d;
+      box-shadow:none; letter-spacing:.08em; }
+    .live-sticker-dot { background:#1b8d67; }
+    .trust-row { margin:0 0 1.35rem; }
+    .trust-pill, .trust-pill:nth-child(2) { background:#fff; border-color:#dce4eb;
+      color:#46566c; box-shadow:0 2px 8px rgba(32,50,75,.03); }
+    .trust-dot { background:#39856d; }
+    .workflow-strip { gap:1rem; }
+    .workflow-step, .workflow-step:nth-child(n) { background:rgba(255,255,255,.92);
+      border:1px solid #dde5eb; border-top:3px solid #5b9b91;
+      border-radius:14px; padding:1.15rem; box-shadow:0 6px 24px rgba(32,50,75,.045); }
+    .workflow-step:nth-child(2) { border-top-color:#6c7cb9; }
+    .workflow-step:nth-child(3) { border-top-color:#c09363; }
+    .workflow-step .workflow-number { display:block; color:#426f72; margin-bottom:.45rem; }
+    .workflow-step strong { color:#22324b; font-size:.96rem; }
+    .workflow-step span { color:#58677d; }
+    .empty-state { background:rgba(255,255,255,.8); border:1px solid #dde5eb;
+      padding:1.35rem; box-shadow:0 8px 28px rgba(32,50,75,.04); }
+    .empty-state-item { background:#f8fafb; border-color:#e3eaee; }
+    .empty-state-item:nth-child(n) { border-left:3px solid #8ab4ad; }
+    .empty-state-item span { color:#58677d; }
+    [data-testid="stSidebar"] { min-width:300px; max-width:360px; }
+    [data-testid="stSidebar"] [data-testid="stForm"] { background:#f7fafb; border:1px solid #dce7e6;
+      border-radius:16px; padding:1.15rem; }
+    [data-testid="stSidebar"] input, [data-testid="stSidebar"] textarea {
+      border:1px solid #bdcbd0 !important; border-radius:9px !important; color:#1d3044 !important;
+      background:#fff !important; }
+    [data-testid="stSidebar"] input::placeholder, [data-testid="stSidebar"] textarea::placeholder {
+      color:#66788a !important; opacity:1 !important; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-badge {
+      background:#e9f3f1 !important; border:1px solid #cfe3dc; color:#1f4b40 !important; box-shadow:none; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-copy strong { color:#1f4b40 !important; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-copy span { color:#405f57 !important; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] .provider-mark {
+      color:#fff !important; background:#27735f; }
+    .stButton > button:not(:disabled), .stDownloadButton > button:not(:disabled),
+    [data-testid="stSidebar"] button[kind="primary"]:not(:disabled) {
+      background:#285f65 !important; border:1px solid #285f65 !important;
+      color:#fff !important; box-shadow:0 5px 15px rgba(40,95,101,.16) !important; }
+    .stButton > button:not(:disabled):hover, .stDownloadButton > button:not(:disabled):hover,
+    [data-testid="stSidebar"] button[kind="primary"]:not(:disabled):hover {
+      background:#1d4c52 !important; border-color:#1d4c52 !important; }
+    .stButton > button:disabled, .stDownloadButton > button:disabled,
+    [data-testid="stSidebar"] button:disabled { background:#e3e9eb !important;
+      border-color:#d3dde0 !important; color:#536773 !important; box-shadow:none !important; }
+    .stButton > button:disabled *, .stDownloadButton > button:disabled *,
+    [data-testid="stSidebar"] button:disabled * { color:#536773 !important; }
+    .outlook-card { background:#1d554b !important; animation:scout-fade-up .4s ease both; }
+    .panel { border-color:#dce6e8; }
+    [aria-selected="true"][data-baseweb="tab"] { color:#205e5a !important; background:#e9f3f1; }
+    @media (max-width:760px) {
+      [data-testid="stMainBlockContainer"] { padding:1rem 1rem 2rem; }
+      [data-testid="stSidebar"] { min-width:0; max-width:none; }
+      .workflow-strip, .empty-state-grid { grid-template-columns:1fr; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
