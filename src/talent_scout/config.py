@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     analysis_batch_size: int = Field(default=100, ge=10, le=200)
     request_timeout_seconds: float = Field(default=20.0, ge=1, le=120)
     checkpoint_db_path: str = "talent_scout_checkpoints.sqlite"
+    checkpoint_backend: Literal["sqlite", "postgres", "memory"] = "sqlite"
+    checkpoint_postgres_dsn: str = ""
 
 
 @lru_cache

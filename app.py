@@ -6,6 +6,7 @@ import streamlit as st
 from langgraph.types import Command
 
 from talent_scout.graph import build_graph
+from talent_scout.models import SearchPlan
 
 # Streamlit Cloud exposes deployment secrets through st.secrets rather than a .env file.
 try:
@@ -163,6 +164,23 @@ st.markdown(
     }
     .hero { border-bottom: 1px solid #e4e7f0; margin-bottom: 1.5rem; padding-bottom: 1.5rem; }
     .hero p { color: #596176 !important; font-size: 1.02rem; line-height: 1.65; }
+    .trust-row { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; margin:-.55rem 0 1.35rem; }
+    .trust-pill { display:inline-flex; align-items:center; gap:.35rem; padding:.35rem .65rem;
+      border:1px solid #dfe3ee; border-radius:999px; background:#fff; color:#596176;
+      font-size:.78rem; font-weight:650; }
+    .trust-dot { width:.42rem; height:.42rem; border-radius:50%; background:#5146c7; }
+    .workflow-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin:0 0 1.55rem; }
+    .workflow-step { background:#fff; border:1px solid #e1e5ef; border-radius:12px; padding:.85rem .95rem; }
+    .workflow-step strong { display:block; color:#27304a; font-size:.9rem; margin-bottom:.2rem; }
+    .workflow-step span { color:#697086; font-size:.8rem; line-height:1.4; }
+    .workflow-number { color:#5146c7; font-size:.7rem; font-weight:800; letter-spacing:.1em; }
+    @media (max-width: 760px) {
+      [data-testid="stMainBlockContainer"] { padding: 1.1rem .9rem 2rem; }
+      [data-testid="stSidebar"] { min-width: 280px; max-width: 320px; }
+      h1 { font-size: 2.15rem !important; }
+      .hero { padding-bottom: 1rem; margin-bottom: 1rem; }
+      .hero p { font-size: .96rem; }
+    }
     .eyebrow { color: #5146c7 !important; font-size: .7rem; letter-spacing: .16em; }
     .panel { border-color: #e1e5ef; box-shadow: 0 10px 28px rgba(25,32,61,.06);
       transition: transform .15s ease, box-shadow .15s ease; }
@@ -189,13 +207,51 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+st.markdown(
+    """
+    <div class="trust-row">
+      <span class="trust-pill"><span class="trust-dot"></span>Adzuna evidence</span>
+      <span class="trust-pill">Gemini reasoning</span>
+      <a class="trust-pill" href="https://github.com/Eshaj20/talent-market-scout/blob/main/README.md" target="_blank">View architecture and code ↗</a>
+    </div>
+    <div class="workflow-strip">
+      <div class="workflow-step"><span class="workflow-number">01 · SCOUT</span><strong>Describe the market</strong><span>Enter a role, location, and optional hiring context.</span></div>
+      <div class="workflow-step"><span class="workflow-number">02 · ANALYSE</span><strong>Ground the evidence</strong><span>Fetch, filter, and analyze real job postings.</span></div>
+      <div class="workflow-step"><span class="workflow-number">03 · DECIDE</span><strong>Act on the brief</strong><span>Review demand, pay, skills, outlook, and sources.</span></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 if "graph" not in st.session_state:
-    st.session_state.graph = build_graph()
+    try:
+        st.session_state.graph = build_graph()
+    except RuntimeError as exc:
+        st.error(f"Checkpoint configuration error: {exc}")
+        st.stop()
 if "thread_id" not in st.session_state:
-    st.session_state.thread_id = str(uuid4())
+    st.session_state.thread_id = st.query_params.get("thread_id", str(uuid4()))
 if "research_running" not in st.session_state:
     st.session_state.research_running = False
+if "awaiting_interrupt" not in st.session_state:
+    st.session_state.awaiting_interrupt = False
+
+# Restore a checkpoint when a user refreshes or reopens a shared thread URL.
+if "result" not in st.session_state and st.query_params.get("thread_id"):
+    try:
+        snapshot = st.session_state.graph.get_state(
+            {"configurable": {"thread_id": st.session_state.thread_id}}
+        )
+        restored = dict(snapshot.values or {})
+        interrupts = [item for task in snapshot.tasks for item in getattr(task, "interrupts", ())]
+        if interrupts:
+            restored["__interrupt__"] = interrupts
+        if restored:
+            st.session_state.result = restored
+            st.session_state.awaiting_interrupt = bool(interrupts)
+    except Exception:
+        # A missing or expired thread should not prevent a fresh search.
+        pass
 
 
 def interrupt_payload(result: dict):
@@ -210,11 +266,12 @@ with st.sidebar:
         role = st.text_input("Role", placeholder="Software Engineer")
         location = st.text_input("Location", placeholder="Bangalore")
         details = st.text_area("Optional details", placeholder="Entry level, hybrid, salary in INR", height=100)
+        busy = st.session_state.research_running or st.session_state.awaiting_interrupt
         submitted = st.form_submit_button(
-            "Researching..." if st.session_state.research_running else "Scout the market",
+            "Researching..." if st.session_state.research_running else ("Awaiting your input..." if busy else "Scout the market"),
             type="primary",
             use_container_width=True,
-            disabled=st.session_state.research_running,
+            disabled=busy,
         )
     st.divider()
     st.caption("Provider")
@@ -226,7 +283,9 @@ if submitted:
         st.error("Please enter both a role and a location.")
     else:
         st.session_state.thread_id = str(uuid4())
+        st.query_params["thread_id"] = st.session_state.thread_id
         st.session_state.research_running = True
+        st.session_state.awaiting_interrupt = False
         st.session_state.pending_request = {
             "request": {"role": role, "location": location, "details": details or None},
             "clarification_rounds": 0,
@@ -251,10 +310,17 @@ if st.session_state.get("research_running") and st.session_state.get("pending_re
             status.update(label="Research complete", state="complete", expanded=False)
         except Exception as exc:
             status.update(label="Research failed", state="error", expanded=True)
-            st.error(f"The run could not start: {exc}")
+            message = str(exc)
+            if "rate limit" in message.lower() or "quota" in message.lower():
+                st.warning("The jobs provider quota or rate limit was reached. Please wait and try again later.")
+            else:
+                st.error(f"The run could not start: {exc}")
         finally:
             st.session_state.research_running = False
             st.session_state.pending_request = None
+            st.session_state.awaiting_interrupt = bool(
+                st.session_state.get("result") and interrupt_payload(st.session_state.result)
+            )
             research_finished = True
 
 if research_finished:
@@ -262,6 +328,38 @@ if research_finished:
 
 result = st.session_state.get("result")
 if result and (payload := interrupt_payload(result)):
+    if payload.get("kind") == "search_plan_approval":
+        st.info(payload.get("message", "Review the proposed search plan before continuing."))
+        st.markdown("#### Proposed search plan")
+        st.json(payload.get("search_plan", {}), expanded=True)
+        with st.form("search_plan_approval"):
+            decision = st.radio("Plan decision", ["Approve plan", "Edit plan"], horizontal=True)
+            edited_plan = st.text_area(
+                "Edited plan (JSON, optional)",
+                value=json.dumps(payload.get("search_plan", {}), indent=2),
+                height=180,
+                disabled=decision == "Approve plan",
+            )
+            plan_resume = st.form_submit_button("Continue to job search", type="primary")
+        if plan_resume:
+            try:
+                proposed = SearchPlan.model_validate(json.loads(edited_plan)).model_dump()
+            except json.JSONDecodeError as exc:
+                st.error(f"The edited plan must be valid JSON: {exc}")
+            except ValueError as exc:
+                st.error(f"The edited plan is invalid: {exc}")
+            else:
+                config = {"configurable": {"thread_id": st.session_state.thread_id}}
+                try:
+                    st.session_state.result = st.session_state.graph.invoke(
+                        Command(resume={"approved": decision == "Approve plan", "search_plan": proposed}),
+                        config,
+                    )
+                    st.session_state.awaiting_interrupt = bool(interrupt_payload(st.session_state.result))
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"The search plan could not be resumed: {exc}")
+        st.stop()
     st.info(payload.get("message", "A clarification is needed."))
     with st.form("clarification"):
         answers = {
@@ -274,6 +372,7 @@ if result and (payload := interrupt_payload(result)):
         with st.spinner("Resuming from the saved checkpoint…"):
             try:
                 st.session_state.result = st.session_state.graph.invoke(Command(resume=answers), config)
+                st.session_state.awaiting_interrupt = bool(interrupt_payload(st.session_state.result))
                 st.rerun()
             except Exception as exc:
                 st.error(f"The run could not resume: {exc}")

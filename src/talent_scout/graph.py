@@ -1,3 +1,4 @@
+import atexit
 import json
 import re
 import sqlite3
@@ -32,7 +33,19 @@ from talent_scout.render import brief_to_markdown
 from talent_scout.state import ScoutState
 from talent_scout.tools import JobsAPIError, search_jobs, tool_result_to_postings
 
-_CHECKPOINTER: SqliteSaver | None = None
+_CHECKPOINTER: Any | None = None
+_POSTGRES_CONTEXT: Any | None = None
+
+
+def _close_postgres_context() -> None:
+    if _POSTGRES_CONTEXT is not None:
+        try:
+            _POSTGRES_CONTEXT.__exit__(None, None, None)
+        except Exception:
+            pass
+
+
+atexit.register(_close_postgres_context)
 
 
 def _model() -> ChatGoogleGenerativeAI:
@@ -151,10 +164,31 @@ def plan_search(state: ScoutState) -> dict[str, Any]:
         plan.country_code = settings.adzuna_country
     return {
         "search_plan": plan.model_dump(),
+        "search_plan_approved": False,
         "fetch_attempts": 0,
         "postings": [],
         "fetch_warnings": [],
     }
+
+
+def approve_search_plan(state: ScoutState) -> dict[str, Any]:
+    """Pause once so a user can approve or edit the proposed search before paid API calls."""
+    plan = SearchPlan.model_validate(state["search_plan"])
+    answer = interrupt(
+        {
+            "kind": "search_plan_approval",
+            "message": "Review the proposed search plan before I fetch job postings.",
+            "search_plan": plan.model_dump(),
+        }
+    )
+    if isinstance(answer, dict):
+        edited = answer.get("search_plan")
+        if edited and not answer.get("approved", False):
+            try:
+                plan = SearchPlan.model_validate(edited)
+            except Exception:
+                pass
+    return {"search_plan": plan.model_dump(), "search_plan_approved": True}
 
 
 def fetch_postings(state: ScoutState) -> dict[str, Any]:
@@ -551,6 +585,7 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_node("assess_request", assess_request)
     builder.add_node("clarify", clarify)
     builder.add_node("plan_search", plan_search)
+    builder.add_node("approve_search_plan", approve_search_plan)
     builder.add_node("fetch_postings", fetch_postings)
     builder.add_node("broaden_search", broaden_search)
     builder.add_node("prepare_batches", prepare_batches)
@@ -561,9 +596,10 @@ def build_graph(checkpointer: Any | None = None):
     builder.add_edge(START, "assess_request")
     builder.add_conditional_edges("assess_request", route_clarity)
     builder.add_edge("clarify", "assess_request")
-    builder.add_edge("plan_search", "fetch_postings")
+    builder.add_edge("plan_search", "approve_search_plan")
+    builder.add_edge("approve_search_plan", "fetch_postings")
     builder.add_conditional_edges("fetch_postings", route_after_fetch)
-    builder.add_edge("broaden_search", "fetch_postings")
+    builder.add_edge("broaden_search", "approve_search_plan")
     builder.add_conditional_edges(
         "prepare_batches",
         dispatch_batches,
@@ -575,11 +611,33 @@ def build_graph(checkpointer: Any | None = None):
     if checkpointer is None:
         if _CHECKPOINTER is None:
             settings = get_settings()
-            try:
-                connection = sqlite3.connect(settings.checkpoint_db_path, check_same_thread=False)
-                _CHECKPOINTER = SqliteSaver(connection)
-                _CHECKPOINTER.setup()
-            except sqlite3.Error:
+            if settings.checkpoint_backend == "memory":
                 _CHECKPOINTER = InMemorySaver()
+            elif settings.checkpoint_backend == "postgres":
+                if not settings.checkpoint_postgres_dsn:
+                    raise RuntimeError(
+                        "CHECKPOINT_BACKEND=postgres requires CHECKPOINT_POSTGRES_DSN. "
+                        "Install the production dependencies before deploying."
+                    )
+                try:
+                    from langgraph.checkpoint.postgres import PostgresSaver
+
+                    _POSTGRES_CONTEXT = PostgresSaver.from_conn_string(settings.checkpoint_postgres_dsn)
+                    _CHECKPOINTER = _POSTGRES_CONTEXT.__enter__()
+                    _CHECKPOINTER.setup()
+                except ImportError as exc:
+                    raise RuntimeError(
+                        "Postgres checkpointing requires the production dependencies. "
+                        "Install the 'production' extra."
+                    ) from exc
+                except Exception as exc:
+                    raise RuntimeError(f"Postgres checkpoint setup failed: {exc}") from exc
+            else:
+                try:
+                    connection = sqlite3.connect(settings.checkpoint_db_path, check_same_thread=False)
+                    _CHECKPOINTER = SqliteSaver(connection)
+                    _CHECKPOINTER.setup()
+                except sqlite3.Error:
+                    _CHECKPOINTER = InMemorySaver()
         checkpointer = _CHECKPOINTER
     return builder.compile(checkpointer=checkpointer)

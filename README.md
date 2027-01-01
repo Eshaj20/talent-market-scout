@@ -101,7 +101,7 @@ pytest --cov=talent_scout
 | `metrics` | Deterministic demand, employer, recency, pay, and skill aggregates |
 | `brief`, `brief_markdown` | Validated machine output and client-readable output |
 
-`assess_request` uses a structured clarity decision. `clarify` pauses before any side effect and records the resume value. `plan_search` creates a bounded plan. `fetch_postings` binds the jobs tool to the model, executes up to four selected calls, and deduplicates results. `broaden_search` modifies titles/date/geography only while retries remain. `analyze_batch` filters relevance and counts normalized skills once per ad. `merge_analysis` computes numbers in Python. `write_brief` validates the final schema and renders Markdown.
+`assess_request` uses a structured clarity decision. `clarify` pauses before any side effect and records the resume value. `plan_search` creates a bounded plan, then `approve_search_plan` pauses for user approval or edits before any job API call. `fetch_postings` binds the jobs tool to the model, executes up to four selected calls, and deduplicates results. `broaden_search` modifies titles/date/geography only while retries remain and returns to plan approval. `analyze_batch` filters relevance and counts normalized skills once per ad. `merge_analysis` computes numbers in Python. `write_brief` validates the final schema and renders Markdown.
 
 ## Output contract
 
@@ -163,7 +163,7 @@ The application reads Streamlit Cloud secrets directly and does not require comm
 ## Known limitations
 
 - Adzuna coverage is provider coverage, not a census of all openings; the total is a sample count.
-- SQLite checkpoints persist paused runs across process restarts. Configure `CHECKPOINT_DB_PATH` to a writable durable volume in deployment; the app falls back to in-memory checkpoints if that path is unavailable.
+- SQLite checkpoints persist paused runs across process restarts. Configure `CHECKPOINT_DB_PATH` to a writable durable volume in deployment; the app falls back to in-memory checkpoints if that path is unavailable. For multi-instance deployments, install the `production` extra and set `CHECKPOINT_BACKEND=postgres` plus `CHECKPOINT_POSTGRES_DSN`.
 - Skill extraction quality depends on the description text returned by the provider and the model.
 - Adzuna salaries may be estimated; this implementation cannot always distinguish estimates from employer disclosures.
 - Currency conversion is intentionally not performed without a dated FX source.
